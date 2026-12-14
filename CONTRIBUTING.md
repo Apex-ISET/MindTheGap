@@ -15,7 +15,7 @@
 以下以 DiagFusion 为例。已有本地仓库时，从仓库根目录更新 main 后创建分支。
 
 ```bash
-git clone https://github.com/DuoLaFeiMeng520/MindTheGap.git
+git clone https://github.com/Apex-ISET/MindTheGap.git
 cd MindTheGap
 git switch -c upload/diagfusion
 # 将文件复制到 DiagFusion/ 并更新该目录中的说明
