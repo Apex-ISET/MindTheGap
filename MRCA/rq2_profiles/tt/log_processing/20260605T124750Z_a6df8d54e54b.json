@@ -1,0 +1,30 @@
+{
+  "run_id": "a6df8d54e54b",
+  "started_at": "2026-06-05T12:47:19.795625Z",
+  "finished_at": "2026-06-05T12:47:50.492821Z",
+  "dataset": "tt",
+  "script_name": "log_processing",
+  "stage": "preprocess",
+  "modality": "L",
+  "experiment": "rq1",
+  "variant": "newdataset",
+  "size_gb": 0.3088702615350485,
+  "n_records": 534850,
+  "t_preprocess_sec": 30.695030080969445,
+  "t_train_sec": 0.0,
+  "t_infer_p50_ms": 0.0,
+  "t_infer_p95_ms": 0.0,
+  "peak_rss_gb": 0.31874847412109375,
+  "cpu_time_sec": 30.647035686000002,
+  "metrics_active_series": 0,
+  "logs_template_count": 7350,
+  "traces_avg_spans_per_trace": 0.0,
+  "phase_stats": {
+    "preprocess": {
+      "wall_time_sec": 30.695030080969445,
+      "cpu_time_sec": 30.647035686000002,
+      "peak_rss_gb": 0.31874847412109375
+    }
+  },
+  "infer_latency_samples_ms": []
+}

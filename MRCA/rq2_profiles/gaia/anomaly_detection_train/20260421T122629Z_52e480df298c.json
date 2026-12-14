@@ -1,0 +1,30 @@
+{
+  "run_id": "52e480df298c",
+  "started_at": "2026-04-21T12:24:56.161036Z",
+  "finished_at": "2026-04-21T12:26:29.701926Z",
+  "dataset": "gaia",
+  "script_name": "anomaly_detection_train",
+  "stage": "train",
+  "modality": "trace",
+  "experiment": "rq1",
+  "variant": "base",
+  "size_gb": 0.007580365985631943,
+  "n_records": 806574,
+  "t_preprocess_sec": 0.0,
+  "t_train_sec": 93.00388251399272,
+  "t_infer_p50_ms": 0.0,
+  "t_infer_p95_ms": 0.0,
+  "peak_rss_gb": 0.8823738098144531,
+  "cpu_time_sec": 92.20360056599999,
+  "metrics_active_series": 0,
+  "logs_template_count": 0,
+  "traces_avg_spans_per_trace": 0.0,
+  "phase_stats": {
+    "train": {
+      "wall_time_sec": 93.00388251399272,
+      "cpu_time_sec": 92.20360056599999,
+      "peak_rss_gb": 0.8823738098144531
+    }
+  },
+  "infer_latency_samples_ms": []
+}

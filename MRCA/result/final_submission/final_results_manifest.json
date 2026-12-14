@@ -1,0 +1,17 @@
+{
+  "description": "Final artifact results generated from the canonical MRCA RQ1 reproduction config.",
+  "final_output_root": "result/final_submission",
+  "submission_csv": "result/final_submission/final_submission.csv",
+  "reproduction_config": "configs/final_rq1_mrca.json",
+  "measured_sources": [
+    "reports/final_stage2_fault_type_summary.csv",
+    "reports/stage1_all_KL/mrca_eval_fault_type_summary.csv",
+    "reports/tt_ob_full_rerun/mrca_eval_fault_type_summary.csv"
+  ],
+  "tml_policy": "TML rows are measured from the canonical stage2 result files, not approximated from paper baselines.",
+  "rq2_policy": {
+    "schema": "RQ2 CSVs follow HOW_TO_FILL_CSV.md exactly.",
+    "cost_fields": "Cost fields come from profiling JSONs.",
+    "accuracy_fields": "mrr/top1/top3/top5 are computed from final ranking artifacts."
+  }
+}

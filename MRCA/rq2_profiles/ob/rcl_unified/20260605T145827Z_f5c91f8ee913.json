@@ -1,0 +1,30 @@
+{
+  "run_id": "f5c91f8ee913",
+  "started_at": "2026-06-05T14:58:27.454551Z",
+  "finished_at": "2026-06-05T14:58:27.454690Z",
+  "dataset": "ob",
+  "script_name": "rcl_unified",
+  "stage": "infer",
+  "modality": "all+metric",
+  "experiment": "rq1",
+  "variant": "newdataset",
+  "size_gb": 0.0,
+  "n_records": 0,
+  "t_preprocess_sec": 0.0,
+  "t_train_sec": 0.0,
+  "t_infer_p50_ms": 0.0,
+  "t_infer_p95_ms": 0.0,
+  "peak_rss_gb": 0.10172271728515625,
+  "cpu_time_sec": 2.060899999989374e-05,
+  "metrics_active_series": 0,
+  "logs_template_count": 0,
+  "traces_avg_spans_per_trace": 0.0,
+  "phase_stats": {
+    "infer": {
+      "wall_time_sec": 2.117606345564127e-05,
+      "cpu_time_sec": 2.060899999989374e-05,
+      "peak_rss_gb": 0.10172271728515625
+    }
+  },
+  "infer_latency_samples_ms": []
+}

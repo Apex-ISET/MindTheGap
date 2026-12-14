@@ -1,0 +1,30 @@
+{
+  "run_id": "338f361bf9a0",
+  "started_at": "2026-04-21T12:19:30.554248Z",
+  "finished_at": "2026-04-21T12:19:35.716633Z",
+  "dataset": "tt",
+  "script_name": "anomaly_detection_train",
+  "stage": "train",
+  "modality": "trace",
+  "experiment": "rq1",
+  "variant": "base",
+  "size_gb": 7.554888725280762e-06,
+  "n_records": 806,
+  "t_preprocess_sec": 0.0,
+  "t_train_sec": 4.782173251005588,
+  "t_infer_p50_ms": 0.0,
+  "t_infer_p95_ms": 0.0,
+  "peak_rss_gb": 0.8762779235839844,
+  "cpu_time_sec": 4.769209496,
+  "metrics_active_series": 0,
+  "logs_template_count": 0,
+  "traces_avg_spans_per_trace": 0.0,
+  "phase_stats": {
+    "train": {
+      "wall_time_sec": 4.782173251005588,
+      "cpu_time_sec": 4.769209496,
+      "peak_rss_gb": 0.8762779235839844
+    }
+  },
+  "infer_latency_samples_ms": []
+}

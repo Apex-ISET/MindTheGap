@@ -1,0 +1,30 @@
+{
+  "run_id": "4654e2ba1bfc",
+  "started_at": "2026-04-29T05:41:53.455762Z",
+  "finished_at": "2026-04-29T05:41:55.148002Z",
+  "dataset": "aiops",
+  "script_name": "data_aggregation",
+  "stage": "preprocess",
+  "modality": "LT",
+  "experiment": "rq1",
+  "variant": "profile_preprocess",
+  "size_gb": 0.03302761074155569,
+  "n_records": 2691656,
+  "t_preprocess_sec": 1.6921417959965765,
+  "t_train_sec": 0.0,
+  "t_infer_p50_ms": 0.0,
+  "t_infer_p95_ms": 0.0,
+  "peak_rss_gb": 0.077301025390625,
+  "cpu_time_sec": 1.664091032,
+  "metrics_active_series": 0,
+  "logs_template_count": 0,
+  "traces_avg_spans_per_trace": 0.0,
+  "phase_stats": {
+    "preprocess": {
+      "wall_time_sec": 1.6921417959965765,
+      "cpu_time_sec": 1.664091032,
+      "peak_rss_gb": 0.077301025390625
+    }
+  },
+  "infer_latency_samples_ms": []
+}

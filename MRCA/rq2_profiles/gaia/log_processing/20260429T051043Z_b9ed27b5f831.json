@@ -1,0 +1,30 @@
+{
+  "run_id": "b9ed27b5f831",
+  "started_at": "2026-04-29T05:02:22.838673Z",
+  "finished_at": "2026-04-29T05:10:43.027627Z",
+  "dataset": "gaia",
+  "script_name": "log_processing",
+  "stage": "preprocess",
+  "modality": "L",
+  "experiment": "rq1",
+  "variant": "profile_preprocess",
+  "size_gb": 8.56049017328769,
+  "n_records": 61966309,
+  "t_preprocess_sec": 500.18847330706194,
+  "t_train_sec": 0.0,
+  "t_infer_p50_ms": 0.0,
+  "t_infer_p95_ms": 0.0,
+  "peak_rss_gb": 0.9658012390136719,
+  "cpu_time_sec": 498.76494046000005,
+  "metrics_active_series": 0,
+  "logs_template_count": 1258,
+  "traces_avg_spans_per_trace": 0.0,
+  "phase_stats": {
+    "preprocess": {
+      "wall_time_sec": 500.18847330706194,
+      "cpu_time_sec": 498.76494046000005,
+      "peak_rss_gb": 0.9658012390136719
+    }
+  },
+  "infer_latency_samples_ms": []
+}
