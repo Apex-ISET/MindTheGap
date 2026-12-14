@@ -17,3 +17,4 @@
 
 - TrainTicket 和 OnlineBoutique 采用 [Nezha 采集的数据](https://github.com/IntelligentDDS/Nezha#dataset)，点击日期即可进入对应目录。
 - AIOps22 的赛事链接指向官网。第三方镜像需要与实际实验使用的原始文件核对后再采用。
+- 四个数据集的公共清洗、时区对齐、格式重组、故障统计以及 RQ3 数据质量退化构造脚本见 [dataset_preprocessing/](dataset_preprocessing/)。
