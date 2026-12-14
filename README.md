@@ -1,6 +1,6 @@
 # Mind the Gap｜实验材料
 
-请进入自己负责的方法目录，上传该方法的代码、数据预处理脚本、运行配置和对应的实验结果。**目录内部由各负责人自行组织**，请在方法的 README 中说明如何运行和复现实验。
+请进入自己负责的方法目录，上传该方法的代码、数据预处理脚本、运行配置和对应的实验结果。源代码放在 `src/`，数据预处理脚本放在 `preprocessing/`。**其余文件和目录由各负责人自行组织**，请在方法的 README 中说明如何运行和复现实验。
 
 [DiagFusion](DiagFusion/) · [Eadro](Eadro/) · [Nezha](Nezha/) · [ART](ART/) · [DeepHunt](DeepHunt/) · [MicroCBR](MicroCBR/) · [TVDiag](TVDiag/) · [MRCA](MRCA/) · [TrinityRCL](TrinityRCL/)
 
