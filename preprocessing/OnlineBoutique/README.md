@@ -1,19 +1,11 @@
-# OnlineBoutique preprocessing
+# OnlineBoutique 数据预处理
 
-Pending upload · Expected retained fault labels in Table 3 — 56
+**原始数据**　[2022-08-22](https://github.com/IntelligentDDS/Nezha/tree/main/rca_data/2022-08-22) · [2022-08-23](https://github.com/IntelligentDDS/Nezha/tree/main/rca_data/2022-08-23)
 
-[2022-08-22](https://github.com/IntelligentDDS/Nezha/tree/main/rca_data/2022-08-22) · [2022-08-23](https://github.com/IntelligentDDS/Nezha/tree/main/rca_data/2022-08-23)
+**请上传**　时间戳异常检测与修正脚本、修正前后对照表及 Pod 到服务的映射。核对 8 月 22 日 adservice 的 1,209 条指标记录中需要修正的 114 条。
 
-请将 OnlineBoutique 的预处理脚本、配置、校验脚本及可分享的修正清单放在本目录。原始数据保存在本地。
+同时附上配置文件、校验脚本和运行说明，写清输入目录、执行顺序、时间单位、时区和输出格式。涉及人工修改时，请附可复核的变更清单和依据。
 
-记录 8 月 22 日 adservice 指标中 1,209 条记录里 114 条异常时间戳的定位、修正规则和核对方式，保留未受影响的记录。
+根据论文表 3，处理后应有 **56 条故障标注**。请记录实际数量，如有差异请说明原因。
 
-请补全以下复现信息。
-
-- 实际数据来源、版本、日期、下载文件名及 SHA-256
-- 输入目录结构、依赖安装方式和按执行顺序排列的命令
-- 时间单位与时区、实体映射、异常记录处理及筛选规则
-- 输出文件结构、三种模态的覆盖情况和实际故障标注数
-- 如果涉及人工操作，提供可复查的变更清单及依据
-
-[四套数据的来源](../../datasets/) · [上传流程](../../CONTRIBUTING.md)
+[填写数据版本](../../datasets/) · [上传步骤](../../CONTRIBUTING.md)
