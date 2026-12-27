@@ -167,8 +167,6 @@ def determine_alarm(pod, metric_type, metric_value, std_num, ns):
         false - no alarm
     """
 
-    path_list = os.listdir(metric_threshold_dir)
-
     if metric_type == "CpuUsageRate(%)" or metric_type == 'MemoryUsageRate(%)':
         if metric_value > 80:
             return True

@@ -194,7 +194,10 @@ class EventGraph():
     def get_deepth_pod(self, traget_event):
         pod = ""
         deepth = 0
-        while True:
+        # Repeated templates can create a cycle after projection onto event IDs.
+        visited = set()
+        while traget_event not in visited:
+            visited.add(traget_event)
             flag = False
             for key in self.adjacency_list.keys():
                 for item in self.adjacency_list[key]:

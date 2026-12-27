@@ -6,3 +6,10 @@
 logs/
 /RQ2/outputs*/
 /RQ2/rq2_*.csv
+/windows/
+/results/
+/reports/
+/common/
+/datasets/
+/degraded/
+/evidence-run/
