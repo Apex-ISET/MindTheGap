@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+data/
+results/
+rq1_final_results*/
+rq2_repro_run/
+modal_eval_run/
+*.log
+KNOWLEDGE_BASE_contaminated.yaml

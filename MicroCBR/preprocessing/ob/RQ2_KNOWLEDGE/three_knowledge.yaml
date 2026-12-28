@@ -1,0 +1,166 @@
+pod:
+- index: 0
+  experiment: ob-pod-aggregated.yaml
+  instance_related: true
+  anomalies:
+    metrics:
+      cpu:
+      - index: 6
+        action: dips
+      - index: 3
+        action: dips
+      - index: 3
+        action: spikes
+      - index: 6
+        action: spikes
+      - index: 7
+        action: spikes
+      memory:
+      - index: 0
+        action: spikes
+      - index: 1
+        action: spikes
+      - index: 3
+        action: spikes
+      - index: 1
+        action: dips
+      network:
+      - index: 3
+        action: spikes
+      - index: 5
+        action: spikes
+      - index: 1
+        action: spikes
+      - index: 3
+        action: dips
+      - index: 2
+        action: spikes
+      - index: 4
+        action: dips
+      - index: 9
+        action: dips
+      - index: 0
+        action: spikes
+      - index: 9
+        action: spikes
+      - index: 4
+        action: spikes
+      io:
+      - index: 8
+        action: dips
+      - index: 4
+        action: dips
+      - index: 4
+        action: spikes
+    logs:
+      pod:
+      - index: 1
+        action: match
+      - index: 2
+        action: match
+stress:
+- index: 0
+  experiment: ob-stress-aggregated.yaml
+  instance_related: true
+  anomalies:
+    metrics:
+      network:
+      - index: 1
+        action: spikes
+      - index: 0
+        action: spikes
+      - index: 2
+        action: spikes
+      - index: 3
+        action: dips
+      - index: 9
+        action: spikes
+      - index: 9
+        action: dips
+      - index: 5
+        action: dips
+      - index: 4
+        action: dips
+      - index: 3
+        action: spikes
+      - index: 4
+        action: spikes
+      - index: 2
+        action: dips
+      cpu:
+      - index: 3
+        action: spikes
+      - index: 6
+        action: spikes
+      - index: 7
+        action: spikes
+      memory:
+      - index: 0
+        action: spikes
+      - index: 1
+        action: spikes
+      - index: 3
+        action: spikes
+      - index: 1
+        action: dips
+      io:
+      - index: 8
+        action: dips
+      - index: 4
+        action: dips
+      container:
+      - index: 1
+        action: dips
+    traces:
+      onehop:
+      - index: 0
+        action: latency
+network:
+- index: 0
+  experiment: ob-network-aggregated.yaml
+  instance_related: true
+  anomalies:
+    metrics:
+      memory:
+      - index: 1
+        action: spikes
+      - index: 3
+        action: dips
+      - index: 0
+        action: dips
+      cpu:
+      - index: 7
+        action: dips
+      - index: 3
+        action: spikes
+      - index: 6
+        action: spikes
+      - index: 6
+        action: dips
+      - index: 3
+        action: dips
+      io:
+      - index: 4
+        action: spikes
+      - index: 8
+        action: dips
+      - index: 4
+        action: dips
+      network:
+      - index: 3
+        action: dips
+      - index: 2
+        action: spikes
+      - index: 9
+        action: spikes
+      - index: 4
+        action: spikes
+      - index: 4
+        action: dips
+      - index: 5
+        action: spikes
+      - index: 1
+        action: dips
+      container:
+      - index: 1
+        action: dips
