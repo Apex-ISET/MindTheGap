@@ -1,0 +1,26 @@
+owner: study
+method_id: TVDiag
+dataset: AIOps22
+modality: TM
+seed: 2
+
+tvdiag_root: ../../..
+tvdiag_dataset: aiops22
+# First modality rebuilds FastText embeddings; others reuse data/aiops22/tmp
+reconstruct: false
+
+rank_level: instance
+
+raw_dataset_dir: ../../../../datasets/processed/NewDataset/aiops
+start_date: null
+stats_chunksize: 200000
+metric_files:
+  - service_mean_response_time.csv
+  - service_success_rate.csv
+  - container_cpu_usage_seconds.csv
+  - container_memory_usage_MB.csv
+  - container_network_receive_MB.csv
+  - container_network_transmit_MB.csv
+external_input_stats_caches: []
+
+output_dir: outputs/aiops22_tm

@@ -1,0 +1,21 @@
+owner: study
+method_id: TVDiag
+dataset: GAIA
+modality: TL
+seed: 2
+
+tvdiag_root: ../../..
+tvdiag_dataset: gaia
+reconstruct: false
+
+# RQ1 protocol
+rank_level: instance
+
+# RQ2 protocol (Trinity-style raw)
+raw_dataset_dir: ../../../../datasets/processed/new_GAIA
+start_date: "2021-07-04"
+stats_chunksize: 200000
+metric_files: []
+external_input_stats_caches: []
+
+output_dir: outputs/gaia_tl

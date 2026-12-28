@@ -1,0 +1,27 @@
+seed: 2024
+dataset: AIOps22
+modality: M
+dataset_dir: ../../../../datasets/processed/NewDataset/aiops
+output_dir: outputs/aiops22_m
+itv: 60
+case_window_minutes: 30
+reference_window_minutes: 60
+groundtruth_time_offset_hours: 8
+max_fault_events_per_host: 30
+alpha: 0.2
+beta: 0.5
+gamma: 0.2
+rho: 0.5
+restart_p: 0.5
+rwr_iterations: 100
+rwr_tolerance: 1.0e-10
+metric_files:
+  - service_mean_response_time.csv
+  - service_success_rate.csv
+  - container_cpu_usage_seconds.csv
+  - container_memory_usage_MB.csv
+  - container_network_receive_MB.csv
+  - container_network_transmit_MB.csv
+service_metric_keywords:
+  - mean_response_time
+  - success_rate

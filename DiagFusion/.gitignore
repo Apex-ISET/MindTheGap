@@ -1,0 +1,14 @@
+/runs/
+/data/
+*.pkl
+*.npy
+*.bin
+*.pt
+
+# Reconstructed from the pinned upstream checkout by scripts/prepare_source.py
+/src/*/models/He_DGL.py
+/src/layers.py
+/src/public_function.py
+/src/transforms/events/fasttext_with_DA.py
+/src/transforms/events/sententce_embedding.py
+/preprocessing/metric_trace_log_parse.py

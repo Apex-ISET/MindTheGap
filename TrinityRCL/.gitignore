@@ -1,0 +1,11 @@
+/configs/**/outputs/
+/configs/**/outputs_smoke/
+/configs/**/rq2_experiment_results_template.csv
+/data/
+/logs/
+/runs/
+/tmp/
+*.pkl
+*.npy
+*.pt
+*.bin

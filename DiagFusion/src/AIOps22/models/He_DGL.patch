@@ -1,0 +1,47 @@
+--- a/src/AIOps22/models/He_DGL.py
++++ b/src/AIOps22/models/He_DGL.py
+@@ -2,0 +3 @@
++import json
+@@ -21,0 +23,6 @@
++
++ZERO_TOKENS = {
++    '00000000',
++    '0.0.0.0_zero_docker_metric_+',
++    'zero_zero',
++}
+@@ -216,0 +224,4 @@
++        topology_source_path = self.config.get('topology_source_path')
++        if topology_source_path and os.path.exists(topology_source_path):
++            with open(topology_source_path, 'rb') as handle:
++                return pickle.load(handle)
+@@ -313 +324,12 @@
+-        if config['dataset'] == 'gaia':
++        service_to_instances_path = config.get('service_to_instances_path')
++        if service_to_instances_path and os.path.exists(service_to_instances_path):
++            with open(service_to_instances_path, 'r', encoding='utf-8') as handle:
++                service_to_instances = json.load(handle)
++            services = sorted(list(set(list(self.demos['service']))))
++            self.topoinfo = {}
++            for idx, service in enumerate(services):
++                candidate_names = [name for name in service_to_instances.get(service, []) if name in self.ins_dict]
++                if not candidate_names and service in self.ins_dict:
++                    candidate_names = [service]
++                self.topoinfo[idx] = [self.ins_dict[name] for name in candidate_names]
++        elif config['dataset'] == 'gaia':
+@@ -902 +924 @@
+-                accs, ins_res = self.test_instance_local(ser_res, max_num=2)
++                accs, ins_res = self.test_instance_local(ser_res)
+@@ -1006 +1028 @@
+-                    _, ins_res = self.test_instance_local(ser_res, 2)
++                    _, ins_res = self.test_instance_local(ser_res)
+@@ -1037 +1059 @@
+-    def test_instance_local(self, s_preds, max_num=2):
++    def test_instance_local(self, s_preds, max_num=None):
+@@ -1042,0 +1065 @@
++
+@@ -1059 +1082,4 @@
+-                ins_pred.extend([item[0] for item in temp[: max_num]])
++                if max_num is None:
++                    ins_pred.extend([item[0] for item in temp])
++                else:
++                    ins_pred.extend([item[0] for item in temp[: max_num]])
