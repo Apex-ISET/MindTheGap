@@ -1,0 +1,209 @@
+{
+  "data": "tt",
+  "dataset_dir": "NewDataset/tt",
+  "dates": [
+    "2023-01-29",
+    "2023-01-30"
+  ],
+  "label_field": "service",
+  "label_timezone": "UTC",
+  "exclude_faults": [],
+  "expected_labels_sha256": {
+    "2023-01-29": "b60450f0fcf9e9544b5ef60d35871537b02443f59a8de30de63be5ab392aa59f",
+    "2023-01-30": "1b32ae263b51c05c59cadaf161dd8730b63b75301bc833c21f7343eb3c33f6a7"
+  },
+  "split_sha256": "2785c497a57806dbe3f098ce6f56bba183bf97cfc1ad4485c849f018b69b865e",
+  "window_count": 34511,
+  "services": [
+    "ts-seat-service",
+    "ts-basic-service",
+    "ts-assurance-service",
+    "ts-order-service",
+    "ts-food-service",
+    "ts-config-service",
+    "ts-station-service",
+    "ts-gateway-service",
+    "ts-train-food-service",
+    "ts-verification-code-service",
+    "ts-security-service",
+    "ts-delivery-service",
+    "ts-preserve-service",
+    "ts-payment-service",
+    "ts-route-service",
+    "ts-preserve-other-service",
+    "ts-travel2-service",
+    "ts-price-service",
+    "ts-train-service",
+    "ts-station-food-service",
+    "ts-execute-service",
+    "ts-order-other-service",
+    "ts-user-service",
+    "ts-auth-service",
+    "ts-cancel-service",
+    "ts-travel-service",
+    "ts-inside-payment-service",
+    "ts-contacts-service"
+  ],
+  "edges": {
+    "ts-gateway-service": [
+      "ts-gateway-service",
+      "ts-travel-service",
+      "ts-food-service",
+      "ts-auth-service",
+      "ts-preserve-service",
+      "ts-preserve-other-service",
+      "ts-execute-service",
+      "ts-inside-payment-service",
+      "ts-travel2-service",
+      "ts-cancel-service"
+    ],
+    "ts-travel-service": [
+      "ts-travel-service",
+      "ts-basic-service",
+      "ts-seat-service",
+      "ts-route-service"
+    ],
+    "ts-basic-service": [
+      "ts-basic-service",
+      "ts-station-service",
+      "ts-train-service",
+      "ts-route-service",
+      "ts-price-service"
+    ],
+    "ts-station-service": [
+      "ts-station-service"
+    ],
+    "ts-train-service": [
+      "ts-train-service"
+    ],
+    "ts-route-service": [
+      "ts-route-service"
+    ],
+    "ts-price-service": [
+      "ts-price-service"
+    ],
+    "ts-seat-service": [
+      "ts-seat-service",
+      "ts-order-service",
+      "ts-config-service",
+      "ts-order-other-service"
+    ],
+    "ts-order-service": [
+      "ts-order-service"
+    ],
+    "ts-config-service": [
+      "ts-config-service"
+    ],
+    "ts-food-service": [
+      "ts-food-service",
+      "ts-train-food-service",
+      "ts-travel-service",
+      "ts-station-food-service",
+      "ts-delivery-service"
+    ],
+    "ts-train-food-service": [
+      "ts-train-food-service"
+    ],
+    "ts-station-food-service": [
+      "ts-station-food-service"
+    ],
+    "ts-auth-service": [
+      "ts-auth-service",
+      "ts-verification-code-service"
+    ],
+    "ts-verification-code-service": [
+      "ts-verification-code-service"
+    ],
+    "ts-preserve-service": [
+      "ts-preserve-service",
+      "ts-security-service",
+      "ts-order-service",
+      "ts-contacts-service",
+      "ts-travel-service",
+      "ts-basic-service",
+      "ts-seat-service",
+      "ts-food-service",
+      "ts-user-service",
+      "ts-assurance-service"
+    ],
+    "ts-security-service": [
+      "ts-security-service",
+      "ts-order-service",
+      "ts-order-other-service"
+    ],
+    "ts-order-other-service": [
+      "ts-order-other-service"
+    ],
+    "ts-contacts-service": [
+      "ts-contacts-service"
+    ],
+    "ts-delivery-service": [
+      "ts-delivery-service"
+    ],
+    "ts-user-service": [
+      "ts-user-service"
+    ],
+    "ts-assurance-service": [
+      "ts-assurance-service"
+    ],
+    "ts-preserve-other-service": [
+      "ts-preserve-other-service",
+      "ts-security-service",
+      "ts-order-other-service",
+      "ts-contacts-service",
+      "ts-travel2-service",
+      "ts-basic-service",
+      "ts-seat-service",
+      "ts-assurance-service",
+      "ts-food-service",
+      "ts-user-service"
+    ],
+    "ts-travel2-service": [
+      "ts-travel2-service",
+      "ts-basic-service",
+      "ts-seat-service"
+    ],
+    "ts-execute-service": [
+      "ts-execute-service",
+      "ts-order-service",
+      "ts-order-other-service"
+    ],
+    "ts-inside-payment-service": [
+      "ts-inside-payment-service",
+      "ts-order-service",
+      "ts-payment-service",
+      "ts-order-other-service"
+    ],
+    "ts-payment-service": [
+      "ts-payment-service"
+    ],
+    "ts-cancel-service": [
+      "ts-cancel-service",
+      "ts-order-service",
+      "ts-order-other-service",
+      "ts-inside-payment-service",
+      "ts-user-service"
+    ]
+  },
+  "metrics": [
+    "node_cpu_usage_rate_percent",
+    "node_memory_usage_rate_percent",
+    "node_network_receive_bytes",
+    "pod_client_latency_p90_s",
+    "pod_client_latency_p95_s",
+    "pod_client_latency_p99_s",
+    "pod_cpu_usage_m",
+    "pod_cpu_usage_rate_percent",
+    "pod_memory_usage_mi",
+    "pod_memory_usage_rate_percent",
+    "pod_network_receive_bytes",
+    "pod_network_transmit_bytes",
+    "pod_server_latency_p90_s",
+    "pod_server_latency_p95_s",
+    "pod_server_latency_p99_s",
+    "pod_success_rate_percent",
+    "pod_syscall_read",
+    "pod_syscall_write",
+    "pod_workload_ops"
+  ]
+}

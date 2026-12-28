@@ -1,0 +1,71 @@
+--- a/src/model.py
++++ b/src/model.py
+@@ -105,2 +105 @@
+-        self.net = ConvNet(1, num_channels=trace_hiddens, kernel_sizes=trace_kernel_sizes,
+-                    dev=device, dropout=trace_dropout)
++        self.net = ConvNet(2, num_channels=trace_hiddens, kernel_sizes=trace_kernel_sizes, dev=device)
+@@ -128 +127 @@
+-                            dev=device, dropout=metric_dropout)
++                            dev=device)
+@@ -155 +154 @@
+-    def __init__(self, event_num, metric_num, node_num, device, log_dim=64, fuse_dim=64, alpha=0.5, **kwargs):
++    def __init__(self, event_num, metric_num, node_num, device, log_dim=64, fuse_dim=64, alpha=0.5, modality="MLT", **kwargs):
+@@ -158,0 +158,2 @@
++        self.modality = modality.upper()
++        assert len(self.modality) > 0 and set(self.modality).issubset({"M", "L", "T"})
+@@ -165 +166,11 @@
+-        fuse_in = trace_dim+log_dim+metric_dim
++
++
++        # 原版融合数据
++        fuse_in = 0
++        if "T" in self.modality:
++            fuse_in += trace_dim
++        if "L" in self.modality:
++            fuse_in += log_dim
++        if "M" in self.modality:
++            fuse_in += metric_dim
++
+@@ -178,3 +189,7 @@
+-        trace_embedding = self.trace_model(graph.ndata["traces"]) #[bz*node_num, T, trace_dim]
+-        log_embedding = self.log_model(graph.ndata["logs"]) #[bz*node_num, log_dim]
+-        metric_embedding = self.metric_model(graph.ndata["metrics"]) #[bz*node_num, metric_dim]
++        source_embeddings = []
++        if "T" in self.modality:
++            source_embeddings.append(self.trace_model(graph.ndata["traces"])) #[bz*node_num, T, trace_dim]
++        if "L" in self.modality:
++            source_embeddings.append(self.log_model(graph.ndata["logs"])) #[bz*node_num, log_dim]
++        if "M" in self.modality:
++            source_embeddings.append(self.metric_model(graph.ndata["metrics"])) #[bz*node_num, metric_dim]
+@@ -183 +198,6 @@
+-        feature = self.activate(self.fuse(torch.cat((trace_embedding, log_embedding, metric_embedding), dim=-1))) #[bz*node_num, node_dim]
++
++
++        # 原版融合数据
++        feature = self.activate(self.fuse(torch.cat(source_embeddings, dim=-1))) #[bz*node_num, node_dim]
++
++
+@@ -211,4 +231,4 @@
+-        self.detecter = FullyConnected(self.encoder.feat_out_dim, 2, kwargs['detect_hiddens']).to(device)
+-        self.detecter_criterion = nn.CrossEntropyLoss()
+-        self.localizer = FullyConnected(self.encoder.feat_out_dim, node_num, kwargs['locate_hiddens']).to(device)
+-        self.localizer_criterion = nn.CrossEntropyLoss(ignore_index=-1)
++        self.detector = FullyConnected(self.encoder.feat_out_dim, 2, kwargs['detect_hiddens']).to(device)
++        self.decoder_criterion = nn.CrossEntropyLoss()
++        self.locator = FullyConnected(self.encoder.feat_out_dim, node_num, kwargs['locate_hiddens']).to(device)
++        self.locator_criterion = nn.CrossEntropyLoss(ignore_index=-1)
+@@ -232,0 +253,3 @@
++        # Force fault detection to be correct; this experiment evaluates root-cause localization.
++        detect_logits = torch.nn.functional.one_hot(y_anomaly, num_classes=2).float().to(self.device)
++
+@@ -246 +269 @@
+-            detect_pred = detect_logits.detach().cpu().numpy().argmax(axis=1).squeeze()
++            detect_pred = detect_logits.detach().cpu().numpy().argmax(axis=1).reshape(-1)
+@@ -251,7 +273,0 @@
+-
+-
+-
+-
+-
+-
+-

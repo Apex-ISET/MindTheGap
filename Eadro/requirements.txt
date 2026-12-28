@@ -1,0 +1,10 @@
+# Linux, CPython 3.9.23. Install NumPy and Cython before building hawkeslib.
+numpy==1.26.4
+Cython==3.1.2
+scipy==1.13.1
+pandas==1.4.2
+scikit-learn==1.1.2
+torch==1.13.1
+dgl==0.9.1
+drain3==0.9.11
+hawkeslib==0.2.2

@@ -1,0 +1,254 @@
+--- a/src/base.py
++++ b/src/base.py
+@@ -4 +4,3 @@
+-
++from collections import defaultdict
++
++import numpy as np
+@@ -11,0 +14,42 @@
++
++GAIA_RQ1_ORDER = [
++    "login failure",
++    "memory_anomalies",
++    "file moving problem",
++    "normal memory freed label",
++    "access permission denied exception",
++]
++
++AIOPS_RQ1_ORDER = [
++    "k8s\u5bb9\u5668\u7f51\u7edc\u4e22\u5305",
++    "k8s\u5bb9\u5668\u7f51\u7edc\u8d44\u6e90\u5305\u91cd\u590d\u53d1\u9001",
++    "k8s\u5bb9\u5668\u8bfbio\u8d1f\u8f7d",
++    "k8s\u5bb9\u5668cpu\u8d1f\u8f7d",
++    "k8s\u5bb9\u5668\u7f51\u7edc\u8d44\u6e90\u5305\u635f\u574f",
++    "k8s\u5bb9\u5668\u5185\u5b58\u8d1f\u8f7d",
++    "k8s\u5bb9\u5668\u7f51\u7edc\u5ef6\u8fdf",
++    "k8s\u5bb9\u5668\u5199io\u8d1f\u8f7d",
++    "k8s\u5bb9\u5668\u8fdb\u7a0b\u4e2d\u6b62",
++]
++
++RQ1_FAULT_TYPE_ORDER = {
++    "gaia": GAIA_RQ1_ORDER,
++    "new_gaia": GAIA_RQ1_ORDER,
++    "aiops": AIOPS_RQ1_ORDER,
++    "aiops2022": AIOPS_RQ1_ORDER,
++    "ob": ["cpu_contention", "network_delay", "cpu_consumed", "exception", "return"],
++    "tt": ["network_delay", "exception", "return", "cpu_contention"],
++}
++
++RQ1_FAULT_TYPE_ALIASES = {
++    "file moving program": "file moving problem",
++}
++
++
++def unpack_batch(batch):
++    if len(batch) == 3:
++        return batch
++    graph, labels = batch
++    return graph, labels, [None] * len(labels)
++
++
+@@ -13 +57,13 @@
+-    def __init__(self, event_num, metric_num, node_num, device, lr=1e-3, epoches=50, patience=5, result_dir='./', hash_id=None, **kwargs):
++    def __init__(
++        self,
++        event_num,
++        metric_num,
++        node_num,
++        device,
++        lr=1e-3,
++        epoches=50,
++        patience=5,
++        result_dir="./",
++        hash_id=None,
++        **kwargs
++    ):
+@@ -18 +74 @@
+-        self.patience = patience # > 0: use early stop
++        self.patience = patience
+@@ -19,0 +76,3 @@
++        self.dataset = kwargs.get("data", "unknown")
++        self.last_rq1_results = {}
++        self.training_time_sec = 0.0
+@@ -24,0 +84,39 @@
++    def _empty_rq1_bucket(self):
++        return {"support": 0, "HR@1": 0, "HR@3": 0, "HR@5": 0}
++
++    def _finalize_rq1_results(self, rq1_stats):
++        results = {}
++        for fault_type, stats in rq1_stats.items():
++            support = stats["support"]
++            results[fault_type] = {
++                "support": support,
++                "HR@1": stats["HR@1"] * 1.0 / support if support > 0 else 0,
++                "HR@3": stats["HR@3"] * 1.0 / support if support > 0 else 0,
++                "HR@5": stats["HR@5"] * 1.0 / support if support > 0 else 0,
++            }
++        return results
++
++    def _ordered_fault_types(self, rq1_results):
++        dataset_key = str(self.dataset).lower()
++        preferred = RQ1_FAULT_TYPE_ORDER.get(dataset_key, [])
++        ordered = [fault_type for fault_type in preferred if fault_type in rq1_results]
++        ordered += sorted([fault_type for fault_type in rq1_results if fault_type not in preferred])
++        return ordered
++
++    def _normalize_fault_type(self, fault_type):
++        return RQ1_FAULT_TYPE_ALIASES.get(fault_type, fault_type)
++
++    def log_rq1_results(self, rq1_results):
++        if not rq1_results:
++            logging.info("RQ1 -- no faulty samples available for fault-type HR statistics.")
++            return
++
++        for fault_type in self._ordered_fault_types(rq1_results):
++            stats = rq1_results[fault_type]
++            for metric in ["HR@1", "HR@3", "HR@5"]:
++                logging.info(
++                    "RQ1\t{}\t{}\t{}\t{:.4f}\tsupport={}".format(
++                        self.dataset, fault_type, metric, stats[metric], stats["support"]
++                    )
++                )
++
+@@ -28 +126 @@
+-        TP, FP, FN = 0, 0, 0
++        TP, FP, FN, TN = 0, 0, 0, 0
+@@ -29,0 +128,5 @@
++        test_time_start = time.time()
++        inference_times_ms = []
++        reciprocal_rank_sum = 0.0
++        rq1_stats = defaultdict(self._empty_rq1_bucket)
++        missing_fault_type = 0
+@@ -32 +135,3 @@
+-            for graph, ground_truths in test_loader:
++            for batch in test_loader:
++                graph, ground_truths, fault_types = unpack_batch(batch)
++                inference_start = time.time()
+@@ -33,0 +139,4 @@
++                if self.device.type == "cuda":
++                    torch.cuda.synchronize(self.device)
++                inference_elapsed_ms = (time.time() - inference_start) * 1000.0
++                inference_times_ms.append(inference_elapsed_ms / max(len(ground_truths), 1))
+@@ -37,2 +146,4 @@
+-                        if faulty_nodes[0] == -1: TP+=1
+-                        else: FP += 1
++                        if faulty_nodes[0] == -1:
++                            TN += 1
++                        else:
++                            FP += 1
+@@ -40 +151,3 @@
+-                        if faulty_nodes[0] == -1: FN+=1
++                        rank = None
++                        if faulty_nodes[0] == -1:
++                            FN += 1
+@@ -42 +155 @@
+-                            TP+=1
++                            TP += 1
+@@ -43,0 +157 @@
++                            reciprocal_rank_sum += 1.0 / (rank + 1)
+@@ -46 +160,13 @@
+-                                ndcgs[j] += ndcg_score([res["y_prob"][idx]], [res["pred_prob"][idx]], k=j+1)
++                                ndcgs[j] += ndcg_score([res["y_prob"][idx]], [res["pred_prob"][idx]], k=j + 1)
++
++                        fault_type = fault_types[idx] if idx < len(fault_types) else None
++                        if fault_type is None:
++                            fault_type = "unknown"
++                            missing_fault_type += 1
++                        fault_type = self._normalize_fault_type(fault_type)
++
++                        rq1_stats[fault_type]["support"] += 1
++                        if rank is not None:
++                            for top_k in [1, 3, 5]:
++                                rq1_stats[fault_type]["HR@{}".format(top_k)] += int(rank < top_k)
++
+@@ -50 +176,2 @@
+-        pos = TP+FN
++        test_time_elapsed = time.time() - test_time_start
++        pos = TP + FN
+@@ -52,3 +179,4 @@
+-                "F1": TP*2.0/(TP+FP+pos) if (TP+FP+pos)>0 else 0,
+-                "Rec": TP*1.0/pos if pos > 0 else 0,
+-                "Pre": TP*1.0/(TP+FP) if (TP+FP) > 0 else 0}
++            "F1": TP * 2.0 / (TP + FP + pos) if (TP + FP + pos) > 0 else 0,
++            "Rec": TP * 1.0 / pos if pos > 0 else 0,
++            "Pre": TP * 1.0 / (TP + FP) if (TP + FP) > 0 else 0,
++        }
+@@ -57,5 +185,16 @@
+-            eval_results["HR@"+str(j)] = hrs[j-1]*1.0/pos
+-            eval_results["ndcg@"+str(j)] = ndcgs[j-1]*1.0/pos
+-
+-        logging.info("{} -- {}".format(datatype, ", ".join([k+": "+str(f"{v:.4f}") for k, v in eval_results.items()])))
+-
++            eval_results["HR@" + str(j)] = hrs[j - 1] * 1.0 / pos if pos > 0 else 0
++            eval_results["ndcg@" + str(j)] = ndcgs[j - 1] * 1.0 / pos if pos > 0 else 0
++        eval_results["MRR"] = reciprocal_rank_sum * 1.0 / pos if pos > 0 else 0
++        eval_results["t_infer_p50_ms"] = float(np.percentile(inference_times_ms, 50)) if inference_times_ms else 0
++        eval_results["t_infer_p95_ms"] = float(np.percentile(inference_times_ms, 95)) if inference_times_ms else 0
++
++        logging.info("{} -- {}".format(datatype, ", ".join([k + ": " + str(f"{v:.4f}") for k, v in eval_results.items()])))
++        logging.info("TP: {}, FP: {}, FN: {}, pos: {}, hrs: {}".format(TP, FP, FN, pos, hrs))
++        logging.info("{} evaluation time: {:.2f}s".format(datatype, test_time_elapsed))
++
++        self.last_rq1_results = self._finalize_rq1_results(rq1_stats)
++        if missing_fault_type > 0:
++            logging.warning(
++                "RQ1: {} faulty samples have no fault_type and were counted as unknown. "
++                "Regenerate chunks from parsed_data for accurate RQ1 statistics.".format(missing_fault_type)
++            )
+@@ -65,2 +204,3 @@
+-        best_hr1, coverage, best_state, eval_res = -1, None, None, None # evaluation
+-        pre_loss, worse_count = float("inf"), 0 # early break
++        best_hr1, coverage, best_state, eval_res = -1, None, None, None
++        best_rq1_results = None
++        pre_loss, worse_count = float("inf"), 0
+@@ -69,3 +209,3 @@
+-        #optimizer = torch.optim.SGD(self.model.parameters(), lr=self.lr, momentum=0.99)
+-
+-        for epoch in range(1, self.epoches+1):
++        self.training_time_sec = 0.0
++
++        for epoch in range(1, self.epoches + 1):
+@@ -75 +215,2 @@
+-            for graph, label in train_loader:
++            for batch in train_loader:
++                graph, label, _ = unpack_batch(batch)
+@@ -77 +218 @@
+-                loss = self.model.forward(graph.to(self.device), label)['loss']
++                loss = self.model.forward(graph.to(self.device), label)["loss"]
+@@ -79,4 +219,0 @@
+-                # if self.debug:
+-                #     for name, parms in self.model.named_parameters():
+-                #         if name=='encoder.graph_model.net.weight':
+-                #             print(name, "--> grad:",parms.grad)
+@@ -86,0 +224 @@
++            self.training_time_sec += epoch_time_elapsed
+@@ -91 +228,0 @@
+-            ####### early break #######
+@@ -97 +234,2 @@
+-            else: worse_count = 0
++            else:
++                worse_count = 0
+@@ -100,2 +238 @@
+-            ####### Evaluate test data during training #######
+-            if (epoch+1) % evaluation_epoch == 0:
++            if test_loader is not None and (epoch + 1) % evaluation_epoch == 0:
+@@ -104 +241,2 @@
+-                    best_hr1, eval_res, coverage  = test_results["HR@1"], test_results, epoch
++                    best_hr1, eval_res, coverage = test_results["HR@1"], test_results, epoch
++                    best_rq1_results = copy.deepcopy(self.last_rq1_results)
+@@ -109 +247 @@
+-        if coverage > 5:
++        if coverage is not None and coverage > 5:
+@@ -110,0 +249 @@
++            self.log_rq1_results(best_rq1_results)
+@@ -113,2 +252,4 @@
+-
+-        return eval_res, coverage
++            if best_rq1_results is not None:
++                self.log_rq1_results(best_rq1_results)
++
++        return eval_res, coverage, best_rq1_results
+@@ -120 +261,2 @@
+-        if file is None: file = os.path.join(self.model_save_dir, "model.ckpt")
++        if file is None:
++            file = os.path.join(self.model_save_dir, "model.ckpt")

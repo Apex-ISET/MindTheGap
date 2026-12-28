@@ -1,0 +1,47 @@
+{
+  "modalities": {
+    "TML": "MLT",
+    "TM": "MT",
+    "TL": "LT",
+    "ML": "ML",
+    "T": "T",
+    "M": "M",
+    "L": "L"
+  },
+  "window_seconds": 10,
+  "training": {
+    "activation": 0.2,
+    "alpha": 0.5,
+    "attn_head": 4,
+    "batch_size": 256,
+    "detect_hiddens": [
+      64
+    ],
+    "epoches": 50,
+    "fuse_dim": 128,
+    "gpu": false,
+    "graph_hiddens": [
+      64
+    ],
+    "locate_hiddens": [
+      64
+    ],
+    "log_dim": 16,
+    "lr": 0.001,
+    "metric_hiddens": [
+      64
+    ],
+    "metric_kernel_sizes": [
+      2
+    ],
+    "patience": 10,
+    "random_seed": 42,
+    "self_attn": true,
+    "trace_hiddens": [
+      64
+    ],
+    "trace_kernel_sizes": [
+      2
+    ]
+  }
+}
