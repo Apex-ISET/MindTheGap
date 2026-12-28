@@ -1,0 +1,154 @@
+# MicroCBR数据转换器配置文件
+# 用于自定义GAIA数据集到MicroCBR格式的转换参数
+
+# 数据路径配置
+paths:
+  dataset_root: "./data/new_GAIA/"
+  knowledge_base: "./KNOWLEDGE_BASE.yaml"
+  output_dir: "./converted_fingerprints/"
+  results_dir: "./diagnosis_results/"
+
+# 异常检测参数
+anomaly_detection:
+  # 监控指标异常检测
+  metrics:
+    window_size: 50                 # 滑动窗口大小
+    threshold_std: 2.0              # 标准差阈值
+    min_data_points: 10             # 最小数据点数
+    contamination_rate: 0.1         # 异常比例
+    
+  # 链路追踪异常检测
+  traces:
+    iqr_multiplier: 1.5             # IQR异常检测倍数
+    outlier_threshold: 0.8          # 异常分类阈值
+    
+  # 日志异常检测
+  logs:
+    case_sensitive: false           # 是否区分大小写
+    pattern_matching: "contains"    # 模式匹配方式: contains, regex, exact
+
+# 指标类别映射配置
+metric_categories:
+  cpu:
+    keywords: ["cpu", "core", "processor"]
+    indices: [0, 1, 2, 3, 4]
+    default_index: 0
+    
+  memory:
+    keywords: ["memory", "mem", "ram", "heap"]
+    indices: [0, 1, 2, 3, 5, 6, 7, 8]
+    default_index: 0
+    
+  network:
+    keywords: ["network", "net", "rx", "tx", "bandwidth", "throughput"]
+    indices: [0, 1, 2, 3, 7, 11]
+    default_index: 0
+    
+  io:
+    keywords: ["disk", "io", "read", "write", "storage"]
+    indices: [0, 1, 2, 5, 6]
+    default_index: 0
+    
+  container:
+    keywords: ["docker", "container", "pod", "k8s"]
+    indices: [0, 1, 2]
+    default_index: 0
+    
+  jvm:
+    keywords: ["jvm", "java", "heap", "gc", "garbage"]
+    indices: [0, 1, 2, 3, 5, 6, 7]
+    default_index: 0
+
+# 故障类型映射
+fault_type_mapping:
+  cpu: "stress-cpu-serial.yaml"
+  memory: "stress-memory-serial.yaml"
+  network: "network-bandwidth-serial.yaml"
+  io: "io-latency-serial.yaml"
+  container: "pod-kill-serial.yaml"
+  jvm: "jvm-gc-serial.yaml"
+  default: "unknown-fault.yaml"
+
+# 日志模式映射
+log_patterns:
+  timeout: 0
+  failed: 1
+  error: 1
+  hacked: 2
+  "token=none": 3
+  "408": 4
+  "IOException": 5
+  "Port is already in use": 6
+  "Connection refused": 7
+  "Out of memory": 8
+
+# CSV文件格式配置
+csv_format:
+  # 默认列名映射
+  column_mapping:
+    timestamp: ["timestamp", "time", "ts", "date"]
+    value: ["value", "metric", "data", "measurement", "val"]
+    message: ["message", "msg", "log", "content"]
+    duration: ["duration", "latency", "time", "response_time"]
+    service: ["service", "svc", "component", "app"]
+    
+  # 数据类型推断
+  auto_detect_types: true
+  
+  # 缺失值处理
+  handle_missing: "drop"  # drop, interpolate, forward_fill
+
+# 输出格式配置
+output:
+  # YAML格式选项
+  yaml_options:
+    default_flow_style: false
+    allow_unicode: true
+    indent: 2
+    
+  # 文件命名格式
+  filename_format: "{date}_{metric_name}_fingerprint.yaml"
+  
+  # 包含调试信息
+  include_debug_info: false
+  
+  # 验证生成的指纹
+  validate_output: true
+
+# 推理配置
+reasoning:
+  # 使用的维度
+  use_metrics: true
+  use_traces: true
+  use_logs: true
+  use_cmds: false
+  
+  # 相似度计算权重
+  similarity_weights:
+    exact_match: 1.0
+    partial_match: 0.7
+    category_match: 0.5
+    
+  # 置信度阈值
+  confidence_threshold: 0.3
+
+# 日志配置
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: null     # 如果指定，日志也会写入文件
+
+# 性能配置
+performance:
+  # 并行处理
+  parallel_processing: false
+  max_workers: 4
+  
+  # 内存优化
+  chunk_size: 1000
+  low_memory_mode: false
+  
+  # 缓存配置
+  enable_cache: true
+  cache_dir: "./.cache/"
+

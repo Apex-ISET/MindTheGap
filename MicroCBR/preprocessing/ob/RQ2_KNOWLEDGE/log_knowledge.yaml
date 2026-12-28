@@ -1,0 +1,11 @@
+pod:
+- index: 0
+  experiment: ob-pod-aggregated.yaml
+  instance_related: true
+  anomalies:
+    logs:
+      pod:
+      - index: 2
+        action: match
+      - index: 1
+        action: match
