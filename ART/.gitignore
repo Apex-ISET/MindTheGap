@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+*.log
+*.pkl
+res/
+data/
+classified_data/
+raw_data/

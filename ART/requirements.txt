@@ -1,0 +1,9 @@
+# Original experiment environment: Python 3.9.13, PyTorch 1.12.1, scikit-learn 1.1.2, DGL 0.9.0
+torch==1.12.1
+dgl==0.9.0
+scikit-learn==1.1.2
+numpy
+pandas
+PyYAML
+tqdm
+psutil

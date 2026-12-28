@@ -1,0 +1,4 @@
+path:
+  dir_path: raw_data/new_GAIA
+  dimension: metric
+  save_dir_path: classified_data/gaia
