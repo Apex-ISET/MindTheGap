@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.pkl
+*.pth
+*.pt
+*.zip
+*.log
+.venv/
+venv/
+/data/
+/results/
+/res/
+/res_*/
+/result_*/
+/run_35_experiments.sh
+.DS_Store
