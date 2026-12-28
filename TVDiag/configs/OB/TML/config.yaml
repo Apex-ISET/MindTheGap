@@ -1,0 +1,39 @@
+owner: study
+method_id: TVDiag
+dataset: OB
+modality: TML
+seed: 2
+
+tvdiag_root: ../../..
+tvdiag_dataset: ob
+reconstruct: true
+
+rank_level: instance
+
+raw_dataset_dir: ../../../../datasets/processed/NewDataset/ob
+start_date: null
+stats_chunksize: 200000
+metric_files:
+
+  - node_cpu_usage_rate_percent.csv
+  - node_memory_usage_rate_percent.csv
+  - node_network_receive_bytes.csv
+  - pod_client_latency_p90_s.csv
+  - pod_client_latency_p95_s.csv
+  - pod_client_latency_p99_s.csv
+  - pod_cpu_usage_m.csv
+  - pod_cpu_usage_rate_percent.csv
+  - pod_memory_usage_mi.csv
+  - pod_memory_usage_rate_percent.csv
+  - pod_network_receive_bytes.csv
+  - pod_network_transmit_bytes.csv
+  - pod_server_latency_p90_s.csv
+  - pod_server_latency_p95_s.csv
+  - pod_server_latency_p99_s.csv
+  - pod_success_rate_percent.csv
+  - pod_syscall_read.csv
+  - pod_syscall_write.csv
+  - pod_workload_ops.csv
+external_input_stats_caches: []
+
+output_dir: outputs/ob_tml

@@ -1,0 +1,25 @@
+owner: study
+method_id: TVDiag
+dataset: GAIA
+modality: TML
+seed: 2
+
+# TVDiag method root + packaged event/embedding data (for train/eval).
+tvdiag_root: ../../..
+tvdiag_dataset: gaia
+reconstruct: false
+
+# RQ1 protocol (aligned with DiagFusion):
+# - RCA granularity: instance
+# - evaluation set: test split in data/gaia/label.csv (939 cases)
+rank_level: instance
+
+# RQ2 protocol (aligned with TrinityRCL redesign):
+# - size_gb / n_records from raw day CSVs under raw_dataset_dir
+raw_dataset_dir: ../../../../datasets/processed/new_GAIA
+start_date: "2021-07-04"
+stats_chunksize: 200000
+metric_files: []
+external_input_stats_caches: []
+
+output_dir: outputs/gaia_tml

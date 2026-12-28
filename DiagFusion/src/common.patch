@@ -1,0 +1,205 @@
+--- a/models/He_DGL.py
++++ b/models/He_DGL.py
+@@ -16 +16 @@
+-from models.layers import *
++from layers import *
+@@ -67,0 +68,2 @@
++        print('Xs.shape: ', Xs.shape)
++        print('ys.shape: ', ys.shape)
+@@ -327 +329,4 @@
+-        df = pd.DataFrame(data, columns=['top_k', 'accuracy'])
++        if isinstance(data, pd.DataFrame):
++            df = data
++        else:
++            df = pd.DataFrame(data, columns=['top_k', 'accuracy'])
+@@ -328,0 +334,149 @@
++
++    def prepare_lab(self, lab_id):
++        save_dir = os.path.join(self.config['save_dir'], str(lab_id))
++        if not os.path.exists(save_dir):
++            os.makedirs(save_dir)
++        self.config['save_dir'] = save_dir
++        RawDataProcess(self.config).process()
++        return save_dir
++
++    def get_train_datasets(self):
++        save_dir = self.config['save_dir']
++        service_dataset = UnircaDataset(
++            os.path.join(save_dir, 'train_Xs.pkl'),
++            os.path.join(save_dir, 'train_ys_service.pkl'),
++            os.path.join(save_dir, 'topology.pkl'),
++            aug=self.config['aug'],
++            aug_size=self.config['aug_size'],
++            shuffle=True,
++        )
++        anomaly_dataset = UnircaDataset(
++            os.path.join(save_dir, 'train_Xs.pkl'),
++            os.path.join(save_dir, 'train_ys_anomaly_type.pkl'),
++            os.path.join(save_dir, 'topology.pkl'),
++            aug=self.config['aug'],
++            aug_size=self.config['aug_size'],
++            shuffle=True,
++        )
++        return service_dataset, anomaly_dataset
++
++    def get_test_datasets(self):
++        save_dir = self.config['save_dir']
++        service_dataset = UnircaDataset(
++            os.path.join(save_dir, 'test_Xs.pkl'),
++            os.path.join(save_dir, 'test_ys_service.pkl'),
++            os.path.join(save_dir, 'topology.pkl'),
++        )
++        anomaly_dataset = UnircaDataset(
++            os.path.join(save_dir, 'test_Xs.pkl'),
++            os.path.join(save_dir, 'test_ys_anomaly_type.pkl'),
++            os.path.join(save_dir, 'topology.pkl'),
++        )
++        return service_dataset, anomaly_dataset
++
++    def train_multitask_models(self):
++        train_service, train_anomaly = self.get_train_datasets()
++        model_ts, model_ta = self.multi_trainv0(train_service, train_anomaly)
++        if self.config['save_model']:
++            torch.save(model_ts, os.path.join(self.config['save_dir'], 'service_model.pt'))
++            torch.save(model_ta, os.path.join(self.config['save_dir'], 'anomaly_type_model.pt'))
++        return model_ts, model_ta
++
++    def load_multitask_models(self):
++        service_model = torch.load(os.path.join(self.config['save_dir'], 'service_model.pt'), map_location='cpu')
++        anomaly_model = torch.load(os.path.join(self.config['save_dir'], 'anomaly_type_model.pt'), map_location='cpu')
++        return service_model, anomaly_model
++
++    def load_multitask_models_from(self, model_dir):
++        service_model = torch.load(os.path.join(model_dir, 'service_model.pt'), map_location='cpu')
++        anomaly_model = torch.load(os.path.join(model_dir, 'anomaly_type_model.pt'), map_location='cpu')
++        return service_model, anomaly_model
++
++    def evaluate_multitask(self, model_ts, model_ta):
++        test_service, test_anomaly = self.get_test_datasets()
++        self.testv2(
++            model_ts,
++            test_service,
++            'instance',
++            'instance_pred_multi_v0.csv',
++            'instance_acc_multi_v0.csv',
++        )
++        self.testv2(
++            model_ta,
++            test_anomaly,
++            'anomaly_type',
++            'anomaly_pred_multi_v0.csv',
++            'anomaly_acc_multi_v0.csv',
++        )
++
++    def _load_text_info(self):
++        with open(self.config['text_path'], 'rb') as handle:
++            return pickle.load(handle)
++
++    def _count_active_tokens(self, text):
++        if not text:
++            return 0
++        return sum(1 for token in text.split() if token not in ZERO_TOKENS)
++
++    def _instance_ranking_from_service_order(self, case_index, service_order, info):
++        ktype = type(list(info.keys())[0])
++        case_key = ktype(case_index)
++        num_dict = {}
++        for pair in info[case_key]:
++            num_dict[self.ins_dict[pair[0]]] = self._count_active_tokens(info[case_key][pair])
++
++        ranked_instances = []
++        for service_idx in service_order:
++            candidates = sorted(
++                [(ins_id, num_dict.get(ins_id, 0)) for ins_id in self.topoinfo[service_idx]],
++                key=lambda item: item[-1],
++                reverse=True,
++            )
++            ranked_instances.extend([item[0] for item in candidates])
++        return ranked_instances
++
++    def profile_multitask_inference(self, model_ts, model_ta):
++        info = self._load_text_info()
++        anomaly_names = sorted(list(set(list(self.demos['anomaly_type']))))
++        test_cases = self.demos[self.demos['data_type'] == 'test']
++        test_service, _ = self.get_test_datasets()
++
++        model_ts.eval()
++        model_ta.eval()
++        rows = []
++        with torch.no_grad():
++            for offset, (case_index, row) in enumerate(test_cases.iterrows()):
++                graph, service_label = test_service[offset]
++                graph = graph.to('cpu')
++                features = graph.ndata['attr'].float()
++
++                start = time.perf_counter()
++                service_output = model_ts(graph, features).reshape(-1)
++                anomaly_output = model_ta(graph, features).reshape(-1)
++                service_order = torch.argsort(service_output, descending=True).tolist()
++                anomaly_order = torch.argsort(anomaly_output, descending=True).tolist()
++                instance_order = self._instance_ranking_from_service_order(case_index, service_order, info)
++                gt_instance = self.ins_dict[row['instance']]
++                gt_rank = instance_order.index(gt_instance) + 1
++                elapsed_ms = (time.perf_counter() - start) * 1000.0
++
++                rows.append(
++                    {
++                        'case_index': case_index,
++                        'latency_ms': elapsed_ms,
++                        'groundtruth_rank': gt_rank,
++                        'reciprocal_rank': 1.0 / gt_rank,
++                        'Top1': instance_order[0],
++                        'Top2': instance_order[1],
++                        'Top3': instance_order[2],
++                        'Top4': instance_order[3],
++                        'Top5': instance_order[4],
++                        'GroundTruth': gt_instance,
++                        'hit@1': int(gt_rank <= 1),
++                        'hit@3': int(gt_rank <= 3),
++                        'hit@5': int(gt_rank <= 5),
++                        'pred_anomaly_type': anomaly_names[anomaly_order[0]],
++                        'groundtruth_anomaly_type': row['anomaly_type'],
++                    }
++                )
++        return pd.DataFrame(rows)
+@@ -898 +1052 @@
+-                num_dict[self.ins_dict[pair[0]]] = len(info[index][pair].split())
++                num_dict[self.ins_dict[pair[0]]] = self._count_active_tokens(info[index][pair])
+--- a/src/public_function.py
++++ b/src/public_function.py
+@@ -20 +20 @@
+-    parser.add_argument('--config')
++    parser.add_argument('--config', default='gaia_config.yaml')  # 添加默认值
+@@ -22 +22,6 @@
+-    with open(os.path.join('./config', args.config), 'r', encoding='utf-8') as f:
++
++    config_path = os.path.join(os.path.dirname(__file__), '..', 'configs', args.config)
++    if not os.path.exists(config_path):
++        raise FileNotFoundError(f"Config file not found at {config_path}")
++
++    with open(config_path, 'r', encoding='utf-8') as f:
+--- a/src/transforms/events/sententce_embedding.py
++++ b/src/transforms/events/sententce_embedding.py
+@@ -2,0 +3 @@
++import numpy as np
+@@ -4 +4,0 @@
+-import numpy as np
+@@ -57,0 +58 @@
++    print("Saving to", save_path)
+@@ -58,0 +60 @@
++    print("Save done!")
+@@ -68 +69,0 @@
+-        count_log = count_metric = count_trace = 0
+@@ -71 +71,0 @@
+-#             words = text.split()
+@@ -73 +73 @@
+-                if word in word_dict:
++                if word in word_dict and word in data_dict:  # 添加双重检查
+@@ -75,3 +75 @@
+-#                     temp = temp + np.array(data_dict[word])
+-                # 否则按零向量处理
+-#             temp /= len(words)
++                # 其他情况保持为零向量
+@@ -79 +77 @@
+-        if (count + 1) % service_num == 0:  #@
++        if (count + 1) % service_num == 0:

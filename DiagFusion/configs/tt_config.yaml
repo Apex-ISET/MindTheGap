@@ -1,0 +1,66 @@
+dataset: 'tt'
+base_path: '.'
+demo_path: 'data/tt/demo'
+label: 'demo_45'
+raw_dataset_root: '../../../../datasets/processed/NewDataset/tt'
+official_days:
+  - '2023-01-29'
+  - '2023-01-30'
+fault_type_order:
+  - 'network_delay'
+  - 'exception'
+  - 'return'
+  - 'cpu_contention'
+
+parse:
+  nodes: 'ts-basic-service-5dc8d4f9fd-46997 ts-basic-service-5dc8d4f9fd-llznp ts-contacts-service-866bd68c97-dzqgd ts-contacts-service-866bd68c97-xcqfx ts-food-service-f5756978c-6sb8t ts-food-service-f5756978c-k8vqf ts-preserve-service-b5ccf8557-j4txs ts-preserve-service-b5ccf8557-l5l4p ts-price-service-76846864d9-g465z ts-route-service-b6c59fb57-dz9bw ts-route-service-b6c59fb57-zv8dt ts-security-service-cb9788d56-bdkcx ts-travel-service-64469b5b48-25zj6 ts-travel-service-64469b5b48-5rjvb ts-travel2-service-5c66d57d58-6mp2b ts-verification-code-service-7b6dc75c45-2z9p2 ts-verification-code-service-7b6dc75c45-r66rb'
+  parse_dir: 'parse'
+  save_path: 'parse/stratification_texts.pkl'
+
+fasttext:
+  supervised: True
+  dataset: 'tt'
+  nodes: 'ts-basic-service-5dc8d4f9fd-46997 ts-basic-service-5dc8d4f9fd-llznp ts-contacts-service-866bd68c97-dzqgd ts-contacts-service-866bd68c97-xcqfx ts-food-service-f5756978c-6sb8t ts-food-service-f5756978c-k8vqf ts-preserve-service-b5ccf8557-j4txs ts-preserve-service-b5ccf8557-l5l4p ts-price-service-76846864d9-g465z ts-route-service-b6c59fb57-dz9bw ts-route-service-b6c59fb57-zv8dt ts-security-service-cb9788d56-bdkcx ts-travel-service-64469b5b48-25zj6 ts-travel-service-64469b5b48-5rjvb ts-travel2-service-5c66d57d58-6mp2b ts-verification-code-service-7b6dc75c45-2z9p2 ts-verification-code-service-7b6dc75c45-r66rb'
+  text_path: 'parse/stratification_texts.pkl'
+  fasttext_dir: 'fasttext'
+  temp_dir: 'fasttext/temp'
+  train_path: 'fasttext/temp/train.txt'
+  test_path: 'fasttext/temp/test.txt'
+  train_da_path: 'fasttext/temp/train_da.txt'
+  save_path: 'fasttext/event_embedding.pkl'
+  vector_dim: 100
+  sample_count: 1000
+  edit_count: 1
+  da_method: 'w2v'
+  minCount: 1
+  epoch: 5
+
+sentence_embedding:
+  K_S: 17
+  train_path: 'fasttext/temp/train.txt'
+  test_path: 'fasttext/temp/test.txt'
+  source_path: 'fasttext/event_embedding.pkl'
+  save_path: 'sentence_embedding.pkl'
+
+he_dgl:
+  nodes: 'ts-basic-service-5dc8d4f9fd-46997 ts-basic-service-5dc8d4f9fd-llznp ts-contacts-service-866bd68c97-dzqgd ts-contacts-service-866bd68c97-xcqfx ts-food-service-f5756978c-6sb8t ts-food-service-f5756978c-k8vqf ts-preserve-service-b5ccf8557-j4txs ts-preserve-service-b5ccf8557-l5l4p ts-price-service-76846864d9-g465z ts-route-service-b6c59fb57-dz9bw ts-route-service-b6c59fb57-zv8dt ts-security-service-cb9788d56-bdkcx ts-travel-service-64469b5b48-25zj6 ts-travel-service-64469b5b48-5rjvb ts-travel2-service-5c66d57d58-6mp2b ts-verification-code-service-7b6dc75c45-2z9p2 ts-verification-code-service-7b6dc75c45-r66rb'
+  dataset: 'tt'
+  heterogeneous: False
+  data_dir: ''
+  save_dir: 'dgl/stratification_17'
+  Xs: 'sentence_embedding.pkl'
+  run_table: 'tt_resplit.csv'
+  aug: False
+  aug_size: 0
+  N_S: 10
+  N_A: 4
+  TOPK_SA: 10
+  save_model: True
+  epoch: 6000
+  batch_size: 1000
+  win_size: 50
+  win_threshold: 0.00001
+  lr: 0.001
+  weight_decay: 0.0001
+  seed: 2
+  text_path: 'parse/stratification_texts.pkl'

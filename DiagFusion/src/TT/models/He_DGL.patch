@@ -1,0 +1,130 @@
+--- a/src/TT/models/He_DGL.py
++++ b/src/TT/models/He_DGL.py
+@@ -2,0 +3 @@
++import re
+@@ -21,0 +23,90 @@
++
++ZERO_TOKENS = {
++    '00000000',
++    '0.0.0.0_zero_docker_metric_+',
++    'zero_zero',
++    'log_zero',
++    'metric_zero',
++    'trace_zero',
++}
++
++OB_SERVICE_EDGES = [
++    ('frontend', 'productcatalogservice'),
++    ('frontend', 'currencyservice'),
++    ('frontend', 'cartservice'),
++    ('frontend', 'recommendationservice'),
++    ('frontend', 'adservice'),
++    ('frontend', 'shippingservice'),
++    ('frontend', 'checkoutservice'),
++    ('recommendationservice', 'productcatalogservice'),
++    ('checkoutservice', 'productcatalogservice'),
++    ('checkoutservice', 'cartservice'),
++    ('checkoutservice', 'shippingservice'),
++    ('checkoutservice', 'paymentservice'),
++    ('checkoutservice', 'emailservice'),
++]
++
++TT_SERVICE_EDGES = [
++    ('ts-basic-service', 'ts-route-service'),
++    ('ts-basic-service', 'ts-price-service'),
++    ('ts-travel-service', 'ts-basic-service'),
++    ('ts-travel-service', 'ts-route-service'),
++    ('ts-travel2-service', 'ts-basic-service'),
++    ('ts-preserve-service', 'ts-security-service'),
++    ('ts-preserve-service', 'ts-contacts-service'),
++    ('ts-preserve-service', 'ts-travel-service'),
++    ('ts-preserve-service', 'ts-basic-service'),
++    ('ts-preserve-service', 'ts-food-service'),
++    ('ts-food-service', 'ts-travel-service'),
++]
++
++
++def normalize_instance_to_service(instance_name):
++    match = re.match(r'^(.*?)-[0-9a-f]+-[0-9a-z]+$', str(instance_name))
++    if match:
++        return match.group(1)
++    match = re.match(r'^(.*?)-\d+$', str(instance_name))
++    if match:
++        return match.group(1)
++    return str(instance_name)
++
++
++def normalize_ob_instance_to_service(instance_name):
++    return normalize_instance_to_service(instance_name)
++
++
++def normalize_tt_instance_to_service(instance_name):
++    return normalize_instance_to_service(instance_name)
++
++
++def build_ob_topology(nodes):
++    service_to_indices = {}
++    for idx, node in enumerate(nodes):
++        service_to_indices.setdefault(normalize_instance_to_service(node), []).append(idx)
++
++    src_nodes = []
++    dst_nodes = []
++    for source_service, target_service in OB_SERVICE_EDGES:
++        for source_idx in service_to_indices.get(source_service, []):
++            for target_idx in service_to_indices.get(target_service, []):
++                src_nodes.extend([source_idx, target_idx])
++                dst_nodes.extend([target_idx, source_idx])
++    return src_nodes, dst_nodes
++
++
++def build_tt_topology(nodes):
++    service_to_indices = {}
++    for idx, node in enumerate(nodes):
++        service_to_indices.setdefault(normalize_instance_to_service(node), []).append(idx)
++
++    src_nodes = []
++    dst_nodes = []
++    for source_service, target_service in TT_SERVICE_EDGES:
++        for source_idx in service_to_indices.get(source_service, []):
++            for target_idx in service_to_indices.get(target_service, []):
++                src_nodes.extend([source_idx, target_idx])
++                dst_nodes.extend([target_idx, source_idx])
++    for node_idx in range(len(nodes)):
++        src_nodes.append(node_idx)
++        dst_nodes.append(node_idx)
++    return src_nodes, dst_nodes
+@@ -248,0 +340,4 @@
++            elif dataset == 'ob':
++                topology = build_ob_topology(self.config['nodes'].split())
++            elif dataset == 'tt':
++                topology = build_tt_topology(self.config['nodes'].split())
+@@ -278,0 +374,4 @@
++            elif dataset == 'ob':
++                topology = build_ob_topology(self.config['nodes'].split())
++            elif dataset == 'tt':
++                topology = build_tt_topology(self.config['nodes'].split())
+@@ -318,0 +418,20 @@
++        elif config['dataset'] == 'ob':
++            services = sorted(list(set(list(self.demos['service']))))
++            self.topoinfo = {
++                idx: [
++                    node_idx
++                    for node_idx, instance_name in enumerate(instances)
++                    if normalize_instance_to_service(instance_name) == service_name
++                ]
++                for idx, service_name in enumerate(services)
++            }
++        elif config['dataset'] == 'tt':
++            services = sorted(list(set(list(self.demos['service']))))
++            self.topoinfo = {
++                idx: [
++                    node_idx
++                    for node_idx, instance_name in enumerate(instances)
++                    if normalize_instance_to_service(instance_name) == service_name
++                ]
++                for idx, service_name in enumerate(services)
++            }
+@@ -1042,0 +1162,3 @@
++        print("info样本:", list(info.items())[0] if info else "空字典")
++        print("self.ins_dict样本:", list(self.ins_dict.items())[:5])
++

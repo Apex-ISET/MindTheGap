@@ -1,0 +1,13 @@
+--- a/src/GAIA/models/He_DGL.py
++++ b/src/GAIA/models/He_DGL.py
+@@ -21,0 +22,6 @@
++
++ZERO_TOKENS = {
++    '00000000',
++    '0.0.0.0_zero_docker_metric_+',
++    'zero_zero',
++}
+@@ -1042,0 +1049,3 @@
++        print("info样本:", list(info.items())[0] if info else "空字典")
++        print("self.ins_dict样本:", list(self.ins_dict.items())[:5])
++
