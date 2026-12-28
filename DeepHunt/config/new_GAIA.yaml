@@ -1,0 +1,41 @@
+    dataset: new_GAIA
+
+    path:
+        case_dir: data/new_GAIA/cases.csv
+        graph_dir: data/new_GAIA/graphs_info/
+        sample_dir: data/new_GAIA/samples/
+
+    # 与 data/.../feature_dimensions.json 文件核对
+    feat_dim:
+        metric: 183
+        trace: 10
+        log: 768
+
+    train_samples_num: whole 
+
+    model_param:
+        # in_dim 和 feat_span 必须根据上面的 feat_dim 手动计算和更新
+        in_dim: 961
+        feat_span:
+            - [0, 182]
+            - [183, 192]
+            - [193, 960]
+        
+        num_layers: 2
+        hidden_dim: 64
+        out_dim: 32
+        noise_rate: 0.3
+        epochs: 1000
+        batch_size: 64
+        learning_rate: 0.0001
+        norm: none
+        aug_multiple: 1
+
+    feedback:
+        frozen: True
+        epochs: 5
+        batch_size: 16
+        window_size: 10
+        learning_rate: 0.01
+        sample_num: 0.3
+        mask_rate: 0

@@ -1,0 +1,11 @@
+torch
+dgl
+numpy
+pandas
+scikit-learn
+PyYAML
+tqdm
+joblib
+psutil
+# 仅在 preprocessing/csv_2_pkl.py 提取日志嵌入时需要
+# sentence-transformers
