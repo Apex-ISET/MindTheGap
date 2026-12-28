@@ -1,0 +1,11 @@
+# Rebuilt by scripts/prepare_source.py
+/src/main.py
+/src/model.py
+/src/base.py
+/src/utils.py
+/preprocessing/single_process.py
+
+/data/
+/runs/
+*.pkl
+*.npy

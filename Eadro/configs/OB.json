@@ -1,0 +1,86 @@
+{
+  "data": "ob",
+  "dataset_dir": "NewDataset/ob",
+  "dates": [
+    "2022-08-22",
+    "2022-08-23"
+  ],
+  "label_field": "service",
+  "label_timezone": "UTC",
+  "exclude_faults": [],
+  "expected_labels_sha256": {
+    "2022-08-22": "c0d5b9d1dc4fb8e1645b428644df1bff3669da1f8cd8bbba7332e18cab037a35",
+    "2022-08-23": "1a27aa6cbc69abf448ddd8a9168c529430f6965c0fff1a575617b08e94739f11"
+  },
+  "split_sha256": "b201e1655879c65c8f75a46a113ca7f4e1d4424d582fdf4451a90c6a68c6e2ff",
+  "window_count": 32333,
+  "services": [
+    "recommendationservice",
+    "productcatalogservice",
+    "currencyservice",
+    "paymentservice",
+    "cartservice",
+    "frontend",
+    "emailservice",
+    "adservice",
+    "checkoutservice",
+    "shippingservice"
+  ],
+  "edges": {
+    "frontend": [
+      "frontend",
+      "productcatalogservice",
+      "cartservice",
+      "currencyservice",
+      "adservice",
+      "recommendationservice",
+      "shippingservice",
+      "checkoutservice"
+    ],
+    "productcatalogservice": [
+      "productcatalogservice"
+    ],
+    "currencyservice": [
+      "currencyservice"
+    ],
+    "adservice": [
+      "adservice"
+    ],
+    "recommendationservice": [
+      "recommendationservice",
+      "productcatalogservice"
+    ],
+    "shippingservice": [
+      "shippingservice"
+    ],
+    "checkoutservice": [
+      "checkoutservice",
+      "cartservice",
+      "productcatalogservice",
+      "shippingservice",
+      "paymentservice",
+      "emailservice"
+    ]
+  },
+  "metrics": [
+    "node_cpu_usage_rate_percent",
+    "pod_network_receive_bytes",
+    "pod_cpu_usage_m",
+    "node_network_receive_bytes",
+    "node_memory_usage_rate_percent",
+    "pod_success_rate_percent",
+    "pod_client_latency_p95_s",
+    "pod_memory_usage_rate_percent",
+    "pod_workload_ops",
+    "pod_server_latency_p99_s",
+    "pod_network_transmit_bytes",
+    "pod_syscall_write",
+    "pod_server_latency_p90_s",
+    "pod_syscall_read",
+    "pod_memory_usage_mi",
+    "pod_cpu_usage_rate_percent",
+    "pod_server_latency_p95_s",
+    "pod_client_latency_p99_s",
+    "pod_client_latency_p90_s"
+  ]
+}

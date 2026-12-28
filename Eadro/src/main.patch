@@ -1,0 +1,84 @@
+--- a/src/main.py
++++ b/src/main.py
+@@ -11 +11 @@
+-            graph = dgl.graph(edges, num_nodes=node_num)
++            graph = dgl.graph((edges[0], edges[1]), num_nodes=node_num)
+@@ -15 +15 @@
+-            self.data.append((graph, chunk["culprit"]))
++            self.data.append((graph, chunk["culprit"], chunk.get("fault_type")))
+@@ -27,0 +28 @@
++import time
+@@ -43,0 +45 @@
++parser.add_argument("--modality", default="MLT", type=lambda x: x.upper(), choices=["M", "L", "T", "ML", "MT", "LT", "MLT"])
+@@ -57 +59 @@
+-parser.add_argument("--result_dir", default="../result/")
++parser.add_argument("--result_dir", default="./outputs/")
+@@ -59 +61,8 @@
+-params = vars(parser.parse_args())
++##### RQ2 params
++parser.add_argument("--owner", default="study", type=str)
++parser.add_argument("--method_id", default="Eadro", type=str)
++parser.add_argument("--rq1", default=True, type=lambda x: x.lower() == "true")
++parser.add_argument("--rq1_csv", default="", type=str)
++parser.add_argument("--rq2", default=True, type=lambda x: x.lower() == "true")
++parser.add_argument("--rq2_csv", default="", type=str)
++parser.add_argument("--t_preprocess_sec", default=0.0, type=float)
+@@ -71 +80 @@
+-    graphs, labels = map(list, zip(*data))
++    graphs, labels, fault_types = map(list, zip(*data))
+@@ -73 +82 @@
+-    return batched_graph , torch.tensor(labels)
++    return batched_graph, torch.tensor(labels), fault_types
+@@ -75,2 +84,4 @@
+-def run(evaluation_epoch=10):
+-    data_dir = os.path.join("../chunks", params["data"])
++def run(params, evaluation_epoch=10):
++    cpu_time_start = time.process_time()
++    data_dir = os.path.join("./chunks", params["data"])
++    parsed_data_dir = os.path.join("./parsed_data", params["data"])
+@@ -79,0 +91 @@
++    edges = metadata["edges"]
+@@ -80,0 +93,2 @@
++    if params["t_preprocess_sec"] == 0:
++        params["t_preprocess_sec"] = metadata.get("t_preprocess_sec", 0.0)
+@@ -89,2 +103,2 @@
+-    train_data = chunkDataset(train_chunks, node_num)
+-    test_data = chunkDataset(test_chunks, node_num)
++    train_data = chunkDataset(train_chunks, node_num, edges)
++    test_data = chunkDataset(test_chunks, node_num, edges)
+@@ -92,2 +106,2 @@
+-    train_dl = DataLoader(train_data, batch_size=params["batch_size"], shuffle=True, collate_fn=collate, pin_memory=True)
+-    test_dl = DataLoader(test_data, batch_size=params["batch_size"], shuffle=False, collate_fn=collate, pin_memory=True)
++    train_dl = DataLoader(train_data, batch_size=params["batch_size"], shuffle=True, collate_fn=collate, pin_memory=False)
++    test_dl = DataLoader(test_data, batch_size=params["batch_size"], shuffle=False, collate_fn=collate, pin_memory=False)
+@@ -96 +110 @@
+-    scores, converge = model.fit(train_dl, test_dl, evaluation_epoch=evaluation_epoch)
++    scores, converge, rq1_results = model.fit(train_dl, test_dl, evaluation_epoch=evaluation_epoch)
+@@ -97,0 +112,2 @@
++    if scores is None:
++        raise RuntimeError("No evaluated epoch. Use at least 9 epochs for the original evaluation schedule.")
+@@ -98,0 +115,21 @@
++    dataset_id = dataset_id_for_rq2(params["data"])
++    if params["rq1"]:
++        rq1_csv = params["rq1_csv"] or default_rq1_csv_path(params["result_dir"], params["owner"], params["method_id"], dataset_id)
++        append_rq1_results(rq1_csv, params, rq1_results or {})
++        logging.info("RQ1 CSV appended: {}".format(rq1_csv))
++    if params["rq2"]:
++        cpu_time_sec = time.process_time() - cpu_time_start
++        rq2_csv = params["rq2_csv"] or default_rq2_csv_path(params["result_dir"], params["owner"], params["method_id"], dataset_id)
++        rq2_row = build_rq2_row(
++            params=params,
++            metadata=metadata,
++            scores=scores,
++            train_chunks=train_chunks,
++            test_chunks=test_chunks,
++            data_dir=data_dir,
++            parsed_data_dir=parsed_data_dir,
++            train_sec=model.training_time_sec,
++            cpu_time_sec=cpu_time_sec,
++        )
++        append_rq2_result(rq2_csv, rq2_row)
++        logging.info("RQ2 CSV appended: {}".format(rq2_csv))
+@@ -102 +139 @@
+-    run()
++    run(vars(parser.parse_args()))
